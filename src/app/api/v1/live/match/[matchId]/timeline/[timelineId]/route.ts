@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect"; // Your database connection file
+import { requireAdmin } from "@/lib/requireAuth";
 import MatchPost from "@/models/Match"; // Your MatchPost model
 import admin from "@/lib/firebase";
 
@@ -10,6 +11,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { matchId: string; timelineId: string } }
 ) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     await dbConnect(); // Ensure the database is connected
     const { matchId, timelineId } = params;

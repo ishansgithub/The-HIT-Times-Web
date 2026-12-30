@@ -1,5 +1,6 @@
 # The HIT Times
-The official website of **The HIT Times**. 
+
+The official website of **The HIT Times** — student media at Haldia Institute of Technology.
 
 
 ## Getting Started
