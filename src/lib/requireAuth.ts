@@ -1,6 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import type { JWT } from "next-auth/jwt";
+import { isRoleCheckStale, loadUserRole } from "@/lib/roleRefresh";
 
 type AuthFailure = { ok: false; response: NextResponse };
 type AuthSuccess = { ok: true; token: JWT };
@@ -30,15 +31,38 @@ export async function requireSignedIn(
   return { ok: true, token };
 }
 
+async function refreshRoleIfStale(token: JWT): Promise<JWT> {
+  if (!token.sub || !isRoleCheckStale(token.roleCheckedAt)) {
+    return token;
+  }
+
+  try {
+    const role = await loadUserRole(token.sub);
+    if (role) {
+      token.role = role;
+    }
+    token.roleCheckedAt = Date.now();
+  } catch (error) {
+    console.error("Could not refresh user role:", error);
+  }
+
+  return token;
+}
+
 /** Only admin accounts. Use for listing, editing, or deleting private data. */
 export async function requireAdmin(
   request: NextRequest
 ): Promise<AuthSuccess | AuthFailure> {
   const token = await readToken(request);
-  if (!token || token.role !== "admin") {
+  if (!token) {
     return { ok: false, response: unauthorized() };
   }
-  return { ok: true, token };
+
+  const freshToken = await refreshRoleIfStale(token);
+  if (freshToken.role !== "admin") {
+    return { ok: false, response: unauthorized() };
+  }
+  return { ok: true, token: freshToken };
 }
 
 export function normalizeEmail(email: unknown): string {

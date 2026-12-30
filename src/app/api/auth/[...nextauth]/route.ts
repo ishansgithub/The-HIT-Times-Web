@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import dbConnect from "@/lib/dbConnect";
+import { isRoleCheckStale, loadUserRole } from "@/lib/roleRefresh";
 import User from "@/models/User";
 
 const handler = NextAuth({
@@ -28,14 +29,22 @@ const handler = NextAuth({
       return true;
     },
 
-    async jwt({ token, user, account, profile }) {
-      await dbConnect();
-      if (user) {
-        const dbUser = await User.findOne({ userId: user.id });
-        if (dbUser) {
-          token.role = dbUser.role;
+    async jwt({ token, user }) {
+      const userId = user?.id ?? token.sub;
+      const shouldRefresh = Boolean(user) || isRoleCheckStale(token.roleCheckedAt);
+
+      if (shouldRefresh && userId) {
+        try {
+          const role = await loadUserRole(userId);
+          if (role) {
+            token.role = role;
+          }
+          token.roleCheckedAt = Date.now();
+        } catch (error) {
+          console.error("Could not refresh user role:", error);
         }
       }
+
       return token;
     },
     async session({ session, token }) {
