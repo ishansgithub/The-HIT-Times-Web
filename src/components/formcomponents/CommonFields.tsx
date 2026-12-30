@@ -10,10 +10,11 @@ const poppins = Poppins({
 
 interface CommonFieldsProps {
     register?: UseFormRegister<any>
+    sessionEmail?: string
 }
 
 
-const CommonFields = ({register}:CommonFieldsProps) => {
+const CommonFields = ({register, sessionEmail}:CommonFieldsProps) => {
     if(register)
   return (
     <div>
@@ -109,7 +110,10 @@ const CommonFields = ({register}:CommonFieldsProps) => {
                                 Email
                                 <span className='text-md text-red-600 pl-1'>*</span>
                             </label>
-                            <input className='border-b border-gray-300 bg-transparent text-white focus:outline-none focus:border-purple-600 focus:border-b-2 py-1 focus:placeholder-purple-400' placeholder="Short answer text" type='text' id="email" required {...register("email")} />
+                            <p className={poppins.className + " text-slate-300 text-sm mb-4"}>
+                                This is the email from your signed-in Google account. It cannot be changed.
+                            </p>
+                            <input className='border-b border-gray-300 bg-transparent text-white focus:outline-none focus:border-purple-600 focus:border-b-2 py-1 focus:placeholder-purple-400' placeholder="Signed-in Google email" type='email' id="email" required readOnly {...register("email")} value={sessionEmail ?? ""} />
                         </div>
                     </div>
 

@@ -2,6 +2,7 @@ import dbConnect from "@/lib/dbConnect";
 import TspModel from "@/models/TspModel";
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { requireApplicantEmail } from "@/lib/requireAuth";
 
 
 
@@ -38,6 +39,9 @@ export async function POST(request: NextRequest) {
     try {
         await dbConnect();
         const data = await request.json();
+        const applicant = await requireApplicantEmail(request, data.email);
+        if (!applicant.ok) return applicant.response;
+        data.email = applicant.email;
         console.log(data);
 
         const existingForm = await TspModel.findOne({ email: data.email });

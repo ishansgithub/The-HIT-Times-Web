@@ -2,6 +2,8 @@
 
 "use client";
 import CommonFields from "@/components/formcomponents/CommonFields";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import { Poppins } from "next/font/google";
 import Image from "next/image";
@@ -50,6 +52,7 @@ export default function VeForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors },
   } = useForm<VeSheetData>({
@@ -57,6 +60,7 @@ export default function VeForm() {
       Q5_ve: [],
     },
   });
+  const { session, email } = useLockedAccountEmail(setValue);
 
   // const watchedQ5_ve = watch("Q5_ve");
 
@@ -141,6 +145,15 @@ export default function VeForm() {
   //     setValue("Q5_ve", updatedValues, { shouldValidate: true });
   // };
 
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
+  }
+
   return (
     <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
       <div className="max-w-4xl px-3 mx-auto">
@@ -205,7 +218,7 @@ export default function VeForm() {
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
 
           {/* Q5: What software do you use? */}
           <div className="border border-border bg-card mb-6">

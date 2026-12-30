@@ -1,31 +1,43 @@
 import dbConnect from "@/lib/dbConnect";
+import { normalizeEmail, requireSignedIn } from "@/lib/requireAuth";
 import TspModel from "@/models/TspModel";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
+    const auth = await requireSignedIn(request);
+    if (!auth.ok) return auth.response;
+
+    const sessionEmail =
+        typeof auth.token.email === "string" ? auth.token.email.trim() : "";
+    if (!sessionEmail) {
+        return NextResponse.json(
+            { success: false, msg: "Signed-in account has no email" },
+            { status: 400 }
+        );
+    }
+
     try {
         await dbConnect();
-        const data = await request.json();
-        console.log("Received request data:", data);
+        const data = await request.json().catch(() => ({}));
 
-        if (!data.email) {
+        if (data?.email && normalizeEmail(data.email) !== sessionEmail) {
             return NextResponse.json(
-                { success: false, msg: "Email is required!" },
-                { status: 400 }
+                {
+                    success: false,
+                    msg: "You can only check your own signed-in email",
+                },
+                { status: 403 }
             );
         }
 
-        const existingForm = await TspModel.findOne({ email: data.email });
+        const existingForm = await TspModel.findOne({ email: sessionEmail });
 
         if (!existingForm) {
-            console.log("Email not found:", data.email);
             return NextResponse.json(
                 { success: false },
                 { status: 404 }
             );
         }
-
-        console.log("Email found, fetching details:", existingForm);
 
         const getInterestsNo = () => {
             let interestParams = "";

@@ -2,6 +2,8 @@
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FileUploader from "@/components/formcomponents/FileUploader";
 import FormInput from "@/components/formcomponents/FormInput";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import uploadFile from "@/lib/uploadFile";
 import { Poppins } from "next/font/google";
@@ -51,7 +53,8 @@ export default function CartoonistForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<CartoonistSheetData>();
-  const { register, handleSubmit } = form;
+  const { register, handleSubmit, setValue } = form;
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const onSubmit = async (formData: CartoonistSheetData) => {
     setIsSubmitted(true);
@@ -110,6 +113,15 @@ export default function CartoonistForm() {
     toast.success("Kindly Fill Again");
   }
 
+    if (!session) {
+        return (
+            <FormSignInGate
+                title="Recruitment 2k26"
+                description="Please sign in to continue the recruitment application."
+            />
+        );
+    }
+
     return (
         <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
             <div className="max-w-4xl px-3 mx-auto">
@@ -157,7 +169,7 @@ export default function CartoonistForm() {
 
                 <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
 
-                    <CommonFields register = {register} />
+                    <CommonFields register = {register} sessionEmail={email} />
 
                     <FormInput title='What are your favourite cartoon/anime series or comic strips?' id='Q1_cartoon' isRequired={true} register={register}/>
                     

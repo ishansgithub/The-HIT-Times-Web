@@ -2,6 +2,8 @@
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FileUploader from "@/components/formcomponents/FileUploader";
 import FormInput from "@/components/formcomponents/FormInput";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import uploadFile from "@/lib/uploadFile";
 import { Poppins } from "next/font/google";
@@ -56,7 +58,8 @@ export default function PhotographyForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<PhotographySheetData>();
-  const { register, handleSubmit } = form;
+  const { register, handleSubmit, setValue } = form;
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const onSubmit = async (formData: PhotographySheetData) => {
     setIsSubmitted(true);
@@ -130,6 +133,15 @@ export default function PhotographyForm() {
     toast.success("Kindly Fill Again");
   }
 
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
+  }
+
   return (
     <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
       <div className="max-w-4xl px-3 mx-auto">
@@ -194,7 +206,7 @@ export default function PhotographyForm() {
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
 
           <FormInput
             title="What camera do you own? (Specify the model)"

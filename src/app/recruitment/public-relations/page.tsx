@@ -1,6 +1,8 @@
 "use client";
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FormInput from "@/components/formcomponents/FormInput";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import { Poppins } from "next/font/google";
 import Image from "next/image";
@@ -43,7 +45,8 @@ export default function DevForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<PRSheetData>();
-  const { register, handleSubmit } = form;
+  const { register, handleSubmit, setValue } = form;
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const onSubmit = async (formData: PRSheetData) => {
     setIsSubmitted(true);
@@ -97,6 +100,15 @@ export default function DevForm() {
     router.push("/recruitment");
     // router.push("./common");
     toast.success("Kindly Fill Again");
+  }
+
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
   }
 
   return (
@@ -163,7 +175,7 @@ export default function DevForm() {
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
 
           <div className="border border-border bg-card mb-6">
             {/* <div className='bg-blue-400 w-4 lg:w-5 rounded-l-3xl'></div> */}
