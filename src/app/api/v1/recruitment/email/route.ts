@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { requireSignedIn } from "@/lib/requireAuth";
 
 export const dynamic = "force-dynamic"; // defaults to force-static
 
@@ -30,6 +31,18 @@ function getTransporter() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireSignedIn(request);
+  if (!auth.ok) return auth.response;
+
+  const sessionEmail =
+    typeof auth.token.email === "string" ? auth.token.email.trim() : "";
+  if (!sessionEmail) {
+    return NextResponse.json(
+      { success: false, msg: "Signed-in account has no email" },
+      { status: 400 }
+    );
+  }
+
   // get applicationEmail & name from the request
   const { applicantEmail, applicantName } = await request.json();
 
@@ -43,11 +56,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (String(applicantEmail).trim().toLowerCase() !== sessionEmail.toLowerCase()) {
+    return NextResponse.json(
+      {
+        success: false,
+        msg: "You can only send a confirmation email to your own account email",
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const activeTransporter = getTransporter();
     const info = await activeTransporter.sendMail({
       from: process.env.EMAIL_USER,
-      to: applicantEmail,
+      to: sessionEmail,
       subject: "Response recorded for THT Recruitment Drive 2k26",
       html: `
       <p>Greetings, Dear ${applicantName}!</p><br />

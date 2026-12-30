@@ -40,3 +40,5 @@ src/lib/firebaseConfig.ts
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+OVERVIEW.md
