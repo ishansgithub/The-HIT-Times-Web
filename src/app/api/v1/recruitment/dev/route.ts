@@ -2,6 +2,7 @@ import dbConnect from "@/lib/dbConnect";
 import DeveloperForms from "@/models/Roles/DeveloperForms";
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { requireApplicantEmail } from "@/lib/requireAuth";
 
 
 export async function GET(request: NextRequest) {
@@ -37,6 +38,9 @@ export async function POST(request: NextRequest) {
     try {
         await dbConnect();
         const data = await request.json();
+        const applicant = await requireApplicantEmail(request, data.email);
+        if (!applicant.ok) return applicant.response;
+        data.email = applicant.email;
         console.log(data);
 
         // Check if email already exists

@@ -2,6 +2,8 @@
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FormInput from "@/components/formcomponents/FormInput";
 import FileUploader from "@/components/formcomponents/FileUploader";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import uploadFile from "@/lib/uploadFile";
 import { Poppins } from "next/font/google";
 import Image from "next/image";
@@ -59,6 +61,7 @@ export default function GdForm() {
       Q5_gd: [],
     },
   });
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const watchedQ5_gd = watch("Q5_gd");
 
@@ -142,6 +145,15 @@ export default function GdForm() {
 
     setValue("Q5_gd", updatedValues, { shouldValidate: true });
   };
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
+  }
+
   return (
     <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
       <div className="max-w-4xl px-3 mx-auto">
@@ -207,7 +219,7 @@ export default function GdForm() {
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
 
           {/* Q5: Editing Software */}
           <div className="border border-border bg-card mb-6">

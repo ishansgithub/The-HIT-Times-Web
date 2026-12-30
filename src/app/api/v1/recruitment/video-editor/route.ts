@@ -4,6 +4,7 @@ import dbConnect from "@/lib/dbConnect";
 import VideoEditorForms from "@/models/Roles/VideoEditorForms";
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { requireApplicantEmail } from "@/lib/requireAuth";
 
 
 export async function GET(request: NextRequest) {
@@ -42,6 +43,9 @@ export async function POST(request: NextRequest) {
         console.log("Database connected successfully (POST)");
 
         const data = await request.json();
+        const applicant = await requireApplicantEmail(request, data.email);
+        if (!applicant.ok) return applicant.response;
+        data.email = applicant.email;
         console.log("Form data received:", data);
 
         // Validate required fields

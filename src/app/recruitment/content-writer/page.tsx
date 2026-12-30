@@ -2,6 +2,8 @@
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FileUploader from "@/components/formcomponents/FileUploader";
 import FormInput from "@/components/formcomponents/FormInput";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import uploadFile from "@/lib/uploadFile";
 import { Poppins } from "next/font/google";
@@ -62,7 +64,8 @@ export default function CwForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<CwSheetData>();
-  const { register, handleSubmit } = form;
+  const { register, handleSubmit, setValue } = form;
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const onSubmit = async (formData: CwSheetData) => {
     setIsSubmitted(true);
@@ -120,6 +123,15 @@ export default function CwForm() {
     toast.success("Kindly Fill Again");
   }
 
+
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
+  }
 
   return (
     <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
@@ -187,7 +199,7 @@ export default function CwForm() {
           </div>
         </div>
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
           <div className=" bg-white bg-opacity-15 shadow-md rounded-lg mb-4">
             {/* <div className='bg-blue-400 w-4 lg:w-5 rounded-l-3xl'></div> */}
             <div className="py-5 px-6 lg:px-8 flex flex-col">

@@ -2,6 +2,8 @@
 import CommonFields from "@/components/formcomponents/CommonFields";
 import FileUploader from "@/components/formcomponents/FileUploader";
 import FormInput from "@/components/formcomponents/FormInput";
+import { FormSignInGate } from "@/components/forms/FormSignInGate";
+import { useLockedAccountEmail } from "@/components/forms/useLockedAccountEmail";
 import { sendSubmissionEmail } from "@/lib/sendEmail";
 import uploadFile from "@/lib/uploadFile";
 import { Poppins } from "next/font/google";
@@ -62,7 +64,8 @@ export default function DevForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const form = useForm<DevSheetData>();
-  const { register, handleSubmit } = form;
+  const { register, handleSubmit, setValue } = form;
+  const { session, email } = useLockedAccountEmail(setValue);
 
   const onSubmit = async (formData: DevSheetData) => {
     setIsSubmitted(true);
@@ -133,6 +136,15 @@ export default function DevForm() {
     toast.success("Kindly Fill Again");
   }
 
+  if (!session) {
+    return (
+      <FormSignInGate
+        title="Recruitment 2k26"
+        description="Please sign in to continue the recruitment application."
+      />
+    );
+  }
+
   return (
     <div className="animate-in-subtle mx-auto max-w-3xl space-y-6 pb-12">
       <div className="max-w-4xl px-3 mx-auto">
@@ -201,7 +213,7 @@ export default function DevForm() {
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(onSubmit)}>
-          <CommonFields register={register} />
+          <CommonFields register={register} sessionEmail={email} />
 
           <div className="border border-border bg-card mb-6">
             {/* <div className='bg-blue-400 w-1 lg:w-1.5 rounded-l-3xl'></div> */}

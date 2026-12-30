@@ -189,6 +189,12 @@ export default function TSPForm() {
   const form = useForm<SheetData>();
   const { register, handleSubmit, watch, setValue } = form;
 
+  useEffect(() => {
+    if (session?.user?.email) {
+      setValue("email", session.user.email, { shouldValidate: true });
+    }
+  }, [session, setValue]);
+
   const selectedYear = watch("year");
 
   useEffect(() => {
@@ -405,10 +411,11 @@ export default function TSPForm() {
                 label="Email"
                 type="email"
                 icon={Mail}
-                placeholder="mail@gmail.com"
-                defaultValue={session.user?.email ?? ""}
+                placeholder="Signed-in Google email"
                 required
+                readOnly
                 {...register("email")}
+                value={session.user?.email ?? ""}
               />
               <InputField
                 label="Name"

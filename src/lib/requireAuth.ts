@@ -40,3 +40,48 @@ export async function requireAdmin(
   }
   return { ok: true, token };
 }
+
+export function normalizeEmail(email: unknown): string {
+  return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+type ApplicantAuthSuccess = AuthSuccess & { email: string };
+
+/**
+ * Signed-in student whose Google email matches the form email.
+ * Use this for recruitment and TSP submit.
+ */
+export async function requireApplicantEmail(
+  request: NextRequest,
+  submittedEmail: unknown
+): Promise<ApplicantAuthSuccess | AuthFailure> {
+  const auth = await requireSignedIn(request);
+  if (!auth.ok) return auth;
+
+  const sessionEmail =
+    typeof auth.token.email === "string" ? auth.token.email.trim() : "";
+  if (!sessionEmail) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { success: false, msg: "Signed-in account has no email" },
+        { status: 400 }
+      ),
+    };
+  }
+
+  if (normalizeEmail(submittedEmail) !== normalizeEmail(sessionEmail)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          success: false,
+          msg: "Please use the email from your signed-in Google account",
+        },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { ok: true, token: auth.token, email: sessionEmail };
+}
