@@ -1,7 +1,7 @@
 "use client";
 
 import ArticleImage from "@/components/weekly-portion/ArticleImage";
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";

@@ -5,7 +5,7 @@ import RealtedPostIcons from "@/components/post-components/realtedPostIcons";
 import Article from "@/components/weekly-portion/Article";
 import ArticleImage from "@/components/weekly-portion/ArticleImage";
 import { BrandLoader } from "@/components/common/loader/Loaders";
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { Posts } from "@/models/Post";
 import parse from "html-react-parser";
 import { notFound } from "next/navigation";

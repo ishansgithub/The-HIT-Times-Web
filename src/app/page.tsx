@@ -1,27 +1,33 @@
 import HeroSection from "@/components/heroSection/heroSection";
 import WeeklyPortion from "@/components/weekly-portion/WeeklyPortion";
-import Image from "next/image";
-import Link from "next/link";
+import { getHomePageData, HomePageData } from "@/lib/homeData";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+const emptyHomeData: HomePageData = {
+  post: null,
+  liveMatch: null,
+  notice: null,
+  sections: [],
+};
+
+export default async function HomePage() {
+  let data = emptyHomeData;
+
+  try {
+    data = await getHomePageData();
+  } catch (error) {
+    console.error("Failed to load homepage data", error);
+  }
+
   return (
     <div className="space-y-12 sm:space-y-16">
-      <HeroSection />
-
-      {/* temporary banner hai  */}
-      {/* <Link href="/game" className="block relative w-full h-[150px] sm:h-[220px] md:h-[300px] lg:h-[350px] rounded-xl overflow-hidden shadow-lg hover:opacity-95 transition-opacity cursor-pointer">
-        <Image
-          src="/banner-fresher.png" 
-          alt="Homepage Banner"
-          fill
-          className="object-cover"
-          priority
-        />
-      </Link> */}
-      {/* Banner khatam */}
-
-      <WeeklyPortion />
+      <HeroSection
+        post={data.post}
+        liveMatch={data.liveMatch}
+        notice={data.notice}
+      />
+      <WeeklyPortion sections={data.sections} />
     </div>
   );
 }
-
