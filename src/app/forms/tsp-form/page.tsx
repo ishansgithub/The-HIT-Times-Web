@@ -217,7 +217,7 @@ export default function TSPForm() {
 
   const checkEmailAndRedirect = async (email: string) => {
     try {
-      const response = await fetch("/api/v1/tsps/checkuser ", {
+      const response = await fetch("/api/v1/tsps/checkuser", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

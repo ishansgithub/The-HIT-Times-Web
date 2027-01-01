@@ -153,15 +153,6 @@
     );
   }
 
-  :root:not(.dark) .hero-gradient {
-    background: linear-gradient(
-      to top,
-      hsl(0 0% 100% / 0.96) 0%,
-      hsl(0 0% 100% / 0.72) 42%,
-      hsl(0 0% 100% / 0.15) 100%
-    );
-  }
-
   .section-divider {
     @apply h-px w-full bg-border;
   }
