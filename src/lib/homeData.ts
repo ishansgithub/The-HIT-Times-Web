@@ -52,17 +52,21 @@ export async function getHomePageData(): Promise<HomePageData> {
       }
     : null;
 
-  const match = latestMatch ? serialize(latestMatch as MatchPosts) : null;
+  const match = latestMatch
+    ? serialize(latestMatch as unknown as MatchPosts)
+    : null;
   const liveMatch = match?.is_live ? match : null;
 
   const sections = HOME_SECTION_ORDER.map((dropdown, index) => ({
     heading: dropdownsToSections[dropdown],
-    articles: serialize(sectionArticles[index] as Posts[]).filter(hasHttpLink),
+    articles: serialize(sectionArticles[index] as unknown as Posts[]).filter(
+      hasHttpLink
+    ),
     showAllLink: `/posts/category/${dropdown}`,
   })).filter((section) => section.articles.length > 0);
 
   return {
-    post: featured ? serialize(featured as Posts) : null,
+    post: featured ? serialize(featured as unknown as Posts) : null,
     liveMatch,
     notice: latestNotice,
     sections,
