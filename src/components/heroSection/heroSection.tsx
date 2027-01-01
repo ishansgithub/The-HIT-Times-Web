@@ -1,64 +1,25 @@
-"use client";
-
 import RealtedPostIcons from "@/components/post-components/realtedPostIcons";
-import { HeroSkeleton } from "@/components/weekly-portion/HomeSkeletons";
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { codeToTeamName } from "@/lib/codeToTeamName";
+import { HomeNotice } from "@/lib/homeData";
 import { MatchPosts } from "@/models/Match";
 import { Posts } from "@/models/Post";
 import { ArrowRight, Radio } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import ArticleImage from "../weekly-portion/ArticleImage";
 
-const HeroSection = () => {
-  const [post, setPost] = useState<Posts | null>(null);
-  const [liveMatch, setLiveMatch] = useState<MatchPosts | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notice, setNotice] = useState({ noticeTitle: "", noticeLink: "" });
-  const [isNoticeEmpty, setNoticeEmpty] = useState(true);
+const getTeamLabel = (code: string, name?: string) =>
+  codeToTeamName[code] || name || code;
 
-  const getTeamLabel = (code: string, name?: string) =>
-    codeToTeamName[code] || name || code;
-
-  useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        const [featuredRes, noticeRes, liveMatchRes] = await Promise.all([
-          fetch("/api/v1/posts/featured"),
-          fetch("/api/v1/notice"),
-          fetch("/api/v1/live/match?limit=1&page=1"),
-        ]);
-
-        if (featuredRes.ok) setPost(await featuredRes.json());
-        if (noticeRes.ok) {
-          let noticeData = await noticeRes.json();
-          noticeData = noticeData.reverse();
-          if (noticeData.length > 0) {
-            setNotice(noticeData[0]);
-            setNoticeEmpty(false);
-          }
-        }
-        if (liveMatchRes.ok) {
-          const liveData = await liveMatchRes.json();
-          const live = Array.isArray(liveData?.data)
-            ? liveData.data.find((m: MatchPosts) => m.is_live)
-            : null;
-          setLiveMatch(live || null);
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPost();
-  }, []);
-
-  if (loading) {
-    return <HeroSkeleton />;
-  }
-
+const HeroSection = ({
+  post,
+  liveMatch,
+  notice,
+}: {
+  post: Posts | null;
+  liveMatch: MatchPosts | null;
+  notice: HomeNotice | null;
+}) => {
   if (!post && !liveMatch) {
     return (
       <p className="py-16 text-center text-sm text-muted-foreground">
@@ -119,6 +80,7 @@ const HeroSection = () => {
     1,
     Math.ceil((post.htmlBody ?? post.body ?? "").split(/\s+/).filter(Boolean).length / 200)
   );
+  const isTspNotice = notice?.noticeLink === "/tsp";
 
   return (
     <section className="space-y-5 sm:space-y-6">
@@ -129,6 +91,7 @@ const HeroSection = () => {
               height={900}
               width={1600}
               quality={90}
+              priority
               src={post.link}
               alt={post.title}
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
@@ -163,42 +126,39 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {!isNoticeEmpty && (() => {
-        const isTspNotice = notice.noticeLink === "/tsp";
-        return (
-          <div
-            className={`relative flex flex-row items-center justify-between gap-3 rounded-sm border border-border px-4 py-4 sm:px-5 ${
-              isTspNotice
-                ? "bg-cover bg-center text-white"
-                : "bg-muted/40 dark:bg-white/[0.03]"
-            }`}
-            style={
-              isTspNotice
-                ? { backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('/TSP26Banner.jpg')" }
-                : undefined
-            }
-          >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className={`tag-editorial shrink-0 !text-[9px] sm:!text-[10px] ${isTspNotice ? "!text-white/90" : ""}`}>Notice</span>
-              <p className={`leading-snug ${isTspNotice ? "text-xs sm:text-base font-bold text-white" : "text-sm"}`}>
-                {notice.noticeTitle}
-              </p>
-            </div>
-            {notice.noticeLink && (
-              <Link
-                href={notice.noticeLink}
-                className={`btn-pill-ghost w-fit sm:w-auto !min-h-0 sm:!min-h-[2.5rem] !py-1 sm:!py-2 !px-2.5 sm:!px-4 !text-[9px] sm:!text-[11px] transition-all duration-300 ${
-                  isTspNotice
-                    ? "!bg-emerald-600 !text-white !border-none hover:!bg-emerald-500 hover:scale-105 active:scale-95"
-                    : ""
-                }`}
-              >
-                Learn more
-              </Link>
-            )}
+      {notice && (
+        <div
+          className={`relative flex flex-row items-center justify-between gap-3 rounded-sm border border-border px-4 py-4 sm:px-5 ${
+            isTspNotice
+              ? "bg-cover bg-center text-white"
+              : "bg-muted/40 dark:bg-white/[0.03]"
+          }`}
+          style={
+            isTspNotice
+              ? { backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('/TSP26Banner.jpg')" }
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className={`tag-editorial shrink-0 !text-[9px] sm:!text-[10px] ${isTspNotice ? "!text-white/90" : ""}`}>Notice</span>
+            <p className={`leading-snug ${isTspNotice ? "text-xs sm:text-base font-bold text-white" : "text-sm"}`}>
+              {notice.noticeTitle}
+            </p>
           </div>
-        );
-      })()}
+          {notice.noticeLink && (
+            <Link
+              href={notice.noticeLink}
+              className={`btn-pill-ghost w-fit sm:w-auto !min-h-0 sm:!min-h-[2.5rem] !py-1 sm:!py-2 !px-2.5 sm:!px-4 !text-[9px] sm:!text-[11px] transition-all duration-300 ${
+                isTspNotice
+                  ? "!bg-emerald-600 !text-white !border-none hover:!bg-emerald-500 hover:scale-105 active:scale-95"
+                  : ""
+              }`}
+            >
+              Learn more
+            </Link>
+          )}
+        </div>
+      )}
     </section>
   );
 };

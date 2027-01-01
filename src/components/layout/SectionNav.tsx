@@ -1,6 +1,6 @@
 "use client";
 
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

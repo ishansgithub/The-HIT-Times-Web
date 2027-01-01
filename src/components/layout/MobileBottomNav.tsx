@@ -1,6 +1,6 @@
 "use client";
 
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 import {

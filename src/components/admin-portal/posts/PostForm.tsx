@@ -5,7 +5,7 @@ import {
   adminLabelClass,
   adminSelectClass,
 } from "@/components/forms/form-styles";
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import ArticleImage from "@/components/weekly-portion/ArticleImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

@@ -1,7 +1,7 @@
 import { Posts } from "@/models/Post";
 import Link from "next/link";
 import ArticleImage from "./ArticleImage";
-import { dropdownsToSections } from "./WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 function readTime(html: string) {

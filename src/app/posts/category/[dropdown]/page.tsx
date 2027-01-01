@@ -2,7 +2,7 @@
 
 import { Posts } from "@/models/Post";
 import { useEffect, useState, useCallback } from "react";
-import { dropdownsToSections } from "@/components/weekly-portion/WeeklyPortion";
+import { dropdownsToSections } from "@/lib/sections";
 import Article from "@/components/weekly-portion/Article";
 import { BrandLoader } from "@/components/common/loader/Loaders";
 
